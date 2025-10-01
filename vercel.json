@@ -1,0 +1,17 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/v-nft-holder-leaderboard.html" },
+    { "source": "/index.html", "destination": "/v-nft-holder-leaderboard.html" },
+    { "source": "/leaderboard", "destination": "/v-nft-holder-leaderboard.html" },
+    { "source": "/leaderboard/", "destination": "/v-nft-holder-leaderboard.html" }
+  ],
+  "headers": [
+    {
+      "source": "/v-nft-transfer-history-son.json",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    }
+  ],
+  "trailingSlash": false
+}

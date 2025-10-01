@@ -1,0 +1,27 @@
+{
+  "name": "v-nft-transfer-analyzer",
+  "version": "1.0.0",
+  "description": "V NFT sahiplerinin transfer geçmişini analiz eden araç seti",
+  "scripts": {
+    "build": "echo Static project - nothing to build",
+    "start": "echo This is a static site. Deploy with Vercel or use any static server to preview.",
+    "preview": "npx http-server -c-1 -p 3000 .",
+    "dev": "npx http-server -c-1 -p 3000 ."
+  },
+  "keywords": [
+    "nft",
+    "etherscan",
+    "api",
+    "ethereum",
+    "transfer-history",
+    "v-nft",
+    "blockchain-analysis"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

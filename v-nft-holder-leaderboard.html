@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V NFT Holder Leaderboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Dark theme defaults */
+            --bg-gradient-start: #0f0f1a;
+            --bg-gradient-end: #1a1a2e;
+            --container-bg: #14141f;
+            --text-primary: #e6e6e6;
+            --text-secondary: #b3b3b3;
+            --card-bg: #1a1a2a;
+            --accent: #8aa1ff;
+            --border-color: #2a2a3a;
+            --hover-bg: #1f2130;
+            --table-header-start: #2a2a5a;
+            --table-header-end: #3a2a6a;
+            --success: #4dd47c;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-primary);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: var(--container-bg);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            position: relative;
+            background: linear-gradient(135deg, var(--table-header-start) 0%, var(--table-header-end) 100%);
+            color: #ffffff;
+            padding: 30px 30px 72px;
+            text-align: center;
+            overflow: hidden;
+            min-height: 260px;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url('vonvana.jfif');
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            opacity: 0.55; /* make image more visible */
+            pointer-events: none;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.40) 0%, rgba(0,0,0,0.20) 45%, rgba(0,0,0,0.05) 100%);
+            pointer-events: none;
+        }
+    .header h1, .header p, .header .credits { position: relative; z-index: 1; }
+    .header h1, .header p { text-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+
+        .header h1 {
+            font-family: 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 400;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: var(--hover-bg);
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .controls {
+            padding: 20px 30px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-group label {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        select, input {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            background: var(--container-bg);
+            color: var(--text-primary);
+        }
+
+        .search-box {
+            width: 250px;
+        }
+
+        .table-container {
+            padding: 30px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .leaderboard-table th {
+            background: linear-gradient(135deg, var(--table-header-start) 0%, var(--table-header-end) 100%);
+            color: #ffffff;
+            padding: 15px;
+            text-align: left;
+            font-weight: 500;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .leaderboard-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .leaderboard-table tr:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .rank {
+            font-weight: bold;
+            color: var(--accent);
+            text-align: center;
+            width: 60px;
+        }
+
+        .wallet-address {
+            font-family: 'Courier New', monospace;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .wallet-address:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+        .nft-count {
+            text-align: center;
+            font-weight: bold;
+            color: var(--success);
+        }
+
+        .first-acquired {
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .holding-duration {
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .duration-days {
+            color: var(--accent);
+        }
+
+        .duration-weeks {
+            color: #fd7e14;
+        }
+
+        .duration-months {
+            color: #dc3545;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 5px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .medal {
+            font-size: 1.2rem;
+            margin-right: 5px;
+        }
+
+        .rank-1 { color: #ffd700; }
+        .rank-2 { color: #c0c0c0; }
+        .rank-3 { color: #cd7f32; }
+
+        .updated-time {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            padding: 10px;
+            background: var(--hover-bg);
+        }
+
+        .credits {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 8px;
+            margin: 0 auto;
+            width: fit-content;
+            background: rgba(0,0,0,0.28);
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        .credits strong { font-weight: 600; }
+        .credits a {
+            color: #fff;
+            text-decoration: underline;
+        }
+        .credits a:hover { text-decoration: none; }
+
+        .token-ids {
+            font-family: 'Courier New', monospace;
+            color: var(--text-secondary);
+            max-width: 360px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Theme toggle removed; dark theme enforced */
+    </style>
+</head>
+<body class="theme-dark">
+    <div class="container">
+        <div class="header">
+            <h1>🏆 V NFT Holder Leaderboard</h1>
+            <p>Collectors holding V NFTs the longest</p>
+            <br>
+            <br>
+            <br>
+            <br>
+                        <div class="credits">
+                                <span>Created by
+                                    <a href="https://x.com/0xMelkoreth" target="_blank" rel="noopener noreferrer"><strong>Melkor.eth</strong></a>
+                                </span>
+                        </div>
+        </div>
+
+        <div class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-number" id="totalHolders">-</div>
+                <div class="stat-label">Total Holders</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalNFTs">-</div>
+                <div class="stat-label">Total NFTs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgHoldingDays">-</div>
+                <div class="stat-label">Avg Holding (days)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="longestHolder">-</div>
+                <div class="stat-label">Longest Holding (days)</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="sortBy">Sort by:</label>
+                <select id="sortBy">
+                    <option value="nftCount">By NFT count</option>
+                    <option value="holdingDays">By holding days</option>
+                    <option value="firstAcquired">By first acquisition</option>
+                    <option value="walletAddress">By wallet address</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="sortOrder">Order:</label>
+                <select id="sortOrder">
+                    <option value="desc">Desc</option>
+                    <option value="asc">Asc</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="minNFTs">Min NFTs:</label>
+                <select id="minNFTs">
+                    <option value="0">All</option>
+                    <option value="1">1+</option>
+                    <option value="2">2+</option>
+                    <option value="5">5+</option>
+                    <option value="10">10+</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="searchWallet">Search wallet:</label>
+                <input type="text" id="searchWallet" class="search-box" placeholder="Enter 0x... address">
+            </div>
+            <div class="control-group">
+                <label for="itemsPerPage">Per page:</label>
+                <select id="itemsPerPage">
+                    <option value="25">25</option>
+                    <option value="50" selected>50</option>
+                    <option value="100">100</option>
+                    <option value="200">200</option>
+                </select>
+            </div>
+            <!-- Theme toggle removed: dark mode enforced -->
+        </div>
+
+        <div class="table-container">
+            <div id="loading" class="loading">
+                <p>📊 Loading data...</p>
+            </div>
+            <div id="error" class="error" style="display: none;"></div>
+            <table id="leaderboardTable" class="leaderboard-table" style="display: none;">
+                <thead>
+                    <tr>
+                        <th class="rank">Rank</th>
+                        <th>Wallet Address</th>
+                        <th>NFT Count</th>
+                        <th>Token IDs</th>
+                        <th>First Acquired</th>
+                        <th>Holding Duration</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="controls" id="pagination" style="justify-content: center;">
+            <button id="prevPage">◀ Prev</button>
+            <div class="control-group">
+                <label>Page:</label>
+                <span id="pageInfo">1 / 1</span>
+            </div>
+            <button id="nextPage">Next ▶</button>
+        </div>
+
+        <div class="updated-time" id="updatedTime"></div>
+    </div>
+
+    <script>
+    let allData = [];
+    let filteredData = [];
+    let currentPage = 1;
+    let itemsPerPage = 50;
+
+        // Calculate current holding duration in days
+        function calculateCurrentHoldingDays(firstAcquiredTimestamp) {
+            const now = Math.floor(Date.now() / 1000);
+            const holdingSeconds = now - firstAcquiredTimestamp;
+            return Math.floor(holdingSeconds / (24 * 60 * 60));
+        }
+
+        // Format duration with appropriate styling
+        function formatDuration(days) {
+            if (days < 7) {
+                return `<span class="duration-days">${days} days</span>`;
+            } else if (days < 30) {
+                const weeks = Math.floor(days / 7);
+                const remainingDays = days % 7;
+                return `<span class="duration-weeks">${weeks} week${weeks>1?'s':''} ${remainingDays > 0 ? remainingDays + ' days' : ''}</span>`;
+            } else if (days < 365) {
+                const months = Math.floor(days / 30);
+                const remainingDays = days % 30;
+                return `<span class="duration-months">${months} month${months>1?'s':''} ${remainingDays > 0 ? remainingDays + ' days' : ''}</span>`;
+            } else {
+                const years = Math.floor(days / 365);
+                const remainingDays = days % 365;
+                return `<span class="duration-months">${years} year${years>1?'s':''} ${remainingDays > 0 ? remainingDays + ' days' : ''}</span>`;
+            }
+        }
+
+        // Format wallet address for display
+        function formatWalletAddress(address) {
+            return `${address.substring(0, 8)}...${address.substring(address.length - 6)}`;
+        }
+
+        // Get rank medal
+        function getRankMedal(rank) {
+            switch(rank) {
+                case 1: return '<span class="medal rank-1">🥇</span>';
+                case 2: return '<span class="medal rank-2">🥈</span>';
+                case 3: return '<span class="medal rank-3">🥉</span>';
+                default: return '';
+            }
+        }
+
+        // Process data from JSON (aligned with v-nft-transfer-history-son.json)
+        function processData(data) {
+            const holders = [];
+            if (!data || !Array.isArray(data.owners)) return holders;
+
+            for (const owner of data.owners) {
+                const balances = owner.tokenBalances || [];
+                // Build owned token id list from tokenBalances (balance > 0)
+                const ownedTokenIds = [];
+                let nftCount = 0;
+                for (const tb of balances) {
+                    const bal = parseInt(tb?.balance ?? '0', 10);
+                    const tid = tb?.tokenId;
+                    if (bal > 0 && tid != null) {
+                        nftCount += bal;
+                        ownedTokenIds.push(String(tid));
+                    }
+                }
+
+                if (nftCount === 0 || ownedTokenIds.length === 0) {
+                    continue; // skip wallets without current holdings
+                }
+
+                // Determine earliest acquisition among currently owned tokenIds
+                let earliestAcquisition = null;
+
+                if (Array.isArray(owner.nftAnalysis)) {
+                    for (const nft of owner.nftAnalysis) {
+                        // Only consider tokens currently owned per tokenBalances
+                        if (ownedTokenIds.includes(String(nft.tokenId)) && nft.stillOwned && nft.lastAcquired) {
+                            if (earliestAcquisition === null || nft.lastAcquired < earliestAcquisition) {
+                                earliestAcquisition = nft.lastAcquired;
+                            }
+                        }
+                    }
+                }
+
+                // Fallback: scan transferHistory for earliest receive of one of the owned tokens
+                if (earliestAcquisition === null && owner.transferHistory?.transfers?.length) {
+                    const ownerAddrLc = (owner.ownerAddress || '').toLowerCase();
+                    for (const t of owner.transferHistory.transfers) {
+                        if (!t) continue;
+                        if (!ownedTokenIds.includes(String(t.tokenID))) continue;
+                        if ((t.to || '').toLowerCase() !== ownerAddrLc) continue;
+                        const ts = parseInt(t.timeStamp, 10);
+                        if (Number.isFinite(ts)) {
+                            if (earliestAcquisition === null || ts < earliestAcquisition) {
+                                earliestAcquisition = ts;
+                            }
+                        }
+                    }
+                }
+
+                if (earliestAcquisition === null) {
+                    // If we still can't determine acquisition date reliably, skip this holder
+                    continue;
+                }
+
+                const currentHoldingDays = calculateCurrentHoldingDays(earliestAcquisition);
+                holders.push({
+                    walletAddress: owner.ownerAddress,
+                    nftCount,
+                    firstAcquired: earliestAcquisition,
+                    firstAcquiredDate: new Date(earliestAcquisition * 1000).toLocaleDateString('en-US'),
+                    holdingDays: currentHoldingDays,
+                    tokenIds: ownedTokenIds
+                });
+            }
+
+            return holders;
+        }
+
+        // Update statistics (safe against empty arrays)
+        function updateStats(holders) {
+            const totalHolders = holders.length;
+            document.getElementById('totalHolders').textContent = totalHolders.toLocaleString();
+
+            const totalNFTs = holders.reduce((sum, holder) => sum + (holder.nftCount || 0), 0);
+            document.getElementById('totalNFTs').textContent = totalNFTs.toLocaleString();
+
+            const avgHoldingDays = totalHolders > 0
+                ? Math.round(holders.reduce((sum, h) => sum + (h.holdingDays || 0), 0) / totalHolders)
+                : 0;
+            document.getElementById('avgHoldingDays').textContent = avgHoldingDays.toLocaleString();
+
+            const longestHolder = totalHolders > 0
+                ? Math.max(...holders.map(h => h.holdingDays || 0))
+                : 0;
+            document.getElementById('longestHolder').textContent = longestHolder.toLocaleString();
+        }
+
+        // Sort data
+        function sortData(data, sortBy, sortOrder) {
+            return data.sort((a, b) => {
+                let aVal, bVal;
+                
+                switch(sortBy) {
+                    case 'nftCount':
+                        aVal = a.nftCount;
+                        bVal = b.nftCount;
+                        break;
+                    case 'holdingDays':
+                        aVal = a.holdingDays;
+                        bVal = b.holdingDays;
+                        break;
+                    case 'firstAcquired':
+                        aVal = a.firstAcquired;
+                        bVal = b.firstAcquired;
+                        break;
+                    case 'walletAddress':
+                        aVal = a.walletAddress.toLowerCase();
+                        bVal = b.walletAddress.toLowerCase();
+                        break;
+                    default:
+                        aVal = a.nftCount;
+                        bVal = b.nftCount;
+                }
+                
+                if (sortOrder === 'asc') {
+                    return aVal > bVal ? 1 : -1;
+                } else {
+                    return aVal < bVal ? 1 : -1;
+                }
+            });
+        }
+
+        // Filter helpers
+        function filterData(data, minNFTs, searchWallet) {
+            const searchLc = (searchWallet || '').trim().toLowerCase();
+            return data.filter(holder => {
+                if ((holder.nftCount || 0) < (minNFTs || 0)) return false;
+                if (searchLc && !(holder.walletAddress || '').toLowerCase().includes(searchLc)) return false;
+                return true;
+            });
+        }
+
+        function formatTokenIds(ids) {
+            if (!ids || ids.length === 0) return '-';
+            const shown = ids.slice(0, 5);
+            const more = ids.length - shown.length;
+            return `${shown.join(', ')}${more > 0 ? ` … (+${more})` : ''}`;
+        }
+
+        // Render table (current page slice only)
+        function renderTable(data) {
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = '';
+
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            const endIdx = Math.min(startIdx + itemsPerPage, data.length);
+
+            for (let i = startIdx; i < endIdx; i++) {
+                const holder = data[i];
+                const rank = i + 1; // rank relative to filtered+sorted array
+                const row = document.createElement('tr');
+
+                const tokenTooltip = holder.tokenIds && holder.tokenIds.length
+                    ? holder.tokenIds.join(', ')
+                    : '';
+
+                row.innerHTML = `
+                    <td class="rank">${getRankMedal(rank)}${rank}</td>
+                    <td class="wallet-address" title="${holder.walletAddress}">${formatWalletAddress(holder.walletAddress)}</td>
+                    <td class="nft-count" title="${tokenTooltip}">${holder.nftCount}</td>
+                    <td class="token-ids" title="${tokenTooltip}">${formatTokenIds(holder.tokenIds)}</td>
+                    <td class="first-acquired">${holder.firstAcquiredDate}</td>
+                    <td class="holding-duration">${formatDuration(holder.holdingDays)}</td>
+                `;
+
+                tbody.appendChild(row);
+            }
+        }
+
+        function updatePaginationControls() {
+            const total = filteredData.length;
+            const totalPages = Math.max(1, Math.ceil(total / itemsPerPage));
+            if (currentPage > totalPages) currentPage = totalPages;
+            document.getElementById('pageInfo').textContent = `${currentPage} / ${totalPages}`;
+            document.getElementById('prevPage').disabled = currentPage <= 1;
+            document.getElementById('nextPage').disabled = currentPage >= totalPages;
+        }
+
+        // Apply filters and sorting
+        function applyFiltersAndSort() {
+            const sortBy = document.getElementById('sortBy').value;
+            const sortOrder = document.getElementById('sortOrder').value;
+            const minNFTs = parseInt(document.getElementById('minNFTs').value);
+            const searchWallet = document.getElementById('searchWallet').value;
+            
+            filteredData = filterData(allData, minNFTs, searchWallet);
+            filteredData = sortData(filteredData, sortBy, sortOrder);
+            currentPage = 1;
+            updatePaginationControls();
+            renderTable(filteredData);
+        }
+
+        // Copy wallet address to clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Wallet address copied!');
+            });
+        }
+
+        // Event listeners
+        document.getElementById('sortBy').addEventListener('change', applyFiltersAndSort);
+        document.getElementById('sortOrder').addEventListener('change', applyFiltersAndSort);
+        document.getElementById('minNFTs').addEventListener('change', applyFiltersAndSort);
+        document.getElementById('itemsPerPage').addEventListener('change', (e) => {
+            itemsPerPage = parseInt(e.target.value, 10) || 50;
+            currentPage = 1;
+            updatePaginationControls();
+            renderTable(filteredData);
+        });
+        document.getElementById('searchWallet').addEventListener('input', applyFiltersAndSort);
+
+        // Add click handler for wallet addresses
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('wallet-address')) {
+                const fullAddress = e.target.getAttribute('title');
+                copyToClipboard(fullAddress);
+                return;
+            }
+        });
+
+        document.getElementById('prevPage').addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                updatePaginationControls();
+                renderTable(filteredData);
+            }
+        });
+        document.getElementById('nextPage').addEventListener('click', () => {
+            const totalPages = Math.max(1, Math.ceil(filteredData.length / itemsPerPage));
+            if (currentPage < totalPages) {
+                currentPage++;
+                updatePaginationControls();
+                renderTable(filteredData);
+            }
+        });
+
+        // Load data
+        async function loadData() {
+            try {
+                const response = await fetch('/v-nft-transfer-history-son.json', { cache: 'no-store' });
+                if (!response.ok) throw new Error('Failed to load v-nft-transfer-history-son.json');
+
+                const data = await response.json();
+
+                // Process data
+                allData = processData(data);
+
+                // Update stats
+                updateStats(allData);
+
+                // Apply initial filters and sorting
+                applyFiltersAndSort();
+                updatePaginationControls();
+
+                // Show table and hide loading
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('leaderboardTable').style.display = 'table';
+
+                // Show update time
+                const updateTime = new Date(data.processedAt).toLocaleString('en-US');
+                document.getElementById('updatedTime').textContent = `Last updated: ${updateTime}`;
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+                const hint = window.location.protocol === 'file:'
+                    ? ' (You opened the page directly as a file. Please use a local HTTP server: Node.js -> node simple-server.js)'
+                    : '';
+                document.getElementById('error').textContent = `Error while loading data: ${error.message}${hint}`;
+            }
+        }
+
+        // Initialize
+        loadData();
+        
+        // Auto-refresh every 5 minutes to update holding durations
+        setInterval(() => {
+            if (allData.length > 0) {
+                // Recalculate holding durations
+                allData.forEach(holder => {
+                    holder.holdingDays = calculateCurrentHoldingDays(holder.firstAcquired);
+                });
+                
+                // Update stats and re-render
+                updateStats(allData);
+                applyFiltersAndSort();
+            }
+        }, 5 * 60 * 1000); // 5 minutes
+    </script>
+</body>
+</html>
