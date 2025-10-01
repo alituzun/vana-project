@@ -1,4 +1,5 @@
 {
+  "outputDirectory": ".",
   "rewrites": [
     { "source": "/", "destination": "/v-nft-holder-leaderboard.html" },
     { "source": "/index.html", "destination": "/v-nft-holder-leaderboard.html" },
